@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${title}">Предмет</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+<main class="content">
+<p><a th:href="@{/dispatcher/subjects}">← К списку предметов</a></p>
+<h1 th:text="${title}">Добавить предмет</h1>
+
+<form class="stack" method="post" th:action="@{${action}}" th:object="${form}">
+
+    <div class="conflict" th:if="${#fields.hasGlobalErrors()}">
+        <div th:each="err : ${#fields.globalErrors()}" th:text="${err}">Ошибка</div>
+    </div>
+
+    <label>Название предмета</label>
+    <input type="text" th:field="*{name}">
+    <div class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Ошибка</div>
+
+    <button class="btn" type="submit">Сохранить</button>
+    <a class="btn btn-gray" th:href="@{/dispatcher/subjects}">Отмена</a>
+</form>
+</main>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${title}">Урок</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+<main class="content">
+<p><a th:href="@{/dispatcher/lessons}">← К списку уроков</a></p>
+<h1 th:text="${title}">Добавить урок</h1>
+
+<form class="stack" method="post" th:action="@{${action}}" th:object="${form}">
+
+    <div class="conflict" th:if="${#fields.hasGlobalErrors()}">
+        <div th:each="err : ${#fields.globalErrors()}" th:text="${err}">Конфликт</div>
+    </div>
+
+    <label>Класс</label>
+    <select th:field="*{classId}">
+        <option value="">— выберите —</option>
+        <option th:each="c : ${classes}" th:value="${c.id}" th:text="${c.name}">5А</option>
+    </select>
+    <div class="error" th:if="${#fields.hasErrors('classId')}" th:errors="*{classId}">Ошибка</div>
+
+    <label>День недели</label>
+    <select th:field="*{dayOfWeek}">
+        <option value="">— выберите —</option>
+        <option value="1">Понедельник</option>
+        <option value="2">Вторник</option>
+        <option value="3">Среда</option>
+        <option value="4">Четверг</option>
+        <option value="5">Пятница</option>
+    </select>
+    <div class="error" th:if="${#fields.hasErrors('dayOfWeek')}" th:errors="*{dayOfWeek}">Ошибка</div>
+
+    <label>Номер урока</label>
+    <select th:field="*{lessonNumber}">
+        <option value="">— выберите —</option>
+        <option th:each="n : ${#numbers.sequence(1, 6)}" th:value="${n}" th:text="${n}">1</option>
+    </select>
+    <div class="error" th:if="${#fields.hasErrors('lessonNumber')}" th:errors="*{lessonNumber}">Ошибка</div>
+
+    <label>Предмет</label>
+    <select th:field="*{subjectId}">
+        <option value="">— выберите —</option>
+        <option th:each="s : ${subjects}" th:value="${s.id}" th:text="${s.name}">Математика</option>
+    </select>
+    <div class="error" th:if="${#fields.hasErrors('subjectId')}" th:errors="*{subjectId}">Ошибка</div>
+
+    <label>Учитель</label>
+    <select th:field="*{teacherId}">
+        <option value="">— выберите —</option>
+        <option th:each="t : ${teachers}" th:value="${t.id}" th:text="${t.fullName}">Иванова</option>
+    </select>
+    <div class="error" th:if="${#fields.hasErrors('teacherId')}" th:errors="*{teacherId}">Ошибка</div>
+
+    <label>Кабинет</label>
+    <select th:field="*{roomId}">
+        <option value="">— выберите —</option>
+        <option th:each="r : ${rooms}" th:value="${r.id}" th:text="${r.number}">101</option>
+    </select>
+    <div class="error" th:if="${#fields.hasErrors('roomId')}" th:errors="*{roomId}">Ошибка</div>
+
+    <button class="btn" type="submit">Сохранить</button>
+    <a class="btn btn-gray" th:href="@{/dispatcher/lessons}">Отмена</a>
+</form>
+</main>
+</body>
+</html>

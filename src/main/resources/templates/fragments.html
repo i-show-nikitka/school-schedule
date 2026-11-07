@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Общая шапка: показывается только вошедшему пользователю -->
+<header class="topbar" th:fragment="header" th:if="${currentUser != null}">
+    <div class="topbar-inner">
+        <a class="brand" th:href="@{/}"><span class="brand-ico">🎓</span> Школьное расписание</a>
+        <div class="topbar-right">
+            <span class="who"><b th:text="${currentUser}">user</b>
+                <span class="role" th:text="${currentRole}">Роль</span></span>
+            <form th:action="@{/logout}" method="post">
+                <button class="btn btn-light" type="submit">Выйти</button>
+            </form>
+        </div>
+    </div>
+</header>
+</body>
+</html>

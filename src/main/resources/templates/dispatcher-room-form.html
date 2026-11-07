@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${title}">Кабинет</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+<main class="content">
+<p><a th:href="@{/dispatcher/rooms}">← К списку кабинетов</a></p>
+<h1 th:text="${title}">Добавить кабинет</h1>
+
+<form class="stack" method="post" th:action="@{${action}}" th:object="${form}">
+
+    <div class="conflict" th:if="${#fields.hasGlobalErrors()}">
+        <div th:each="err : ${#fields.globalErrors()}" th:text="${err}">Ошибка</div>
+    </div>
+
+    <label>Номер кабинета</label>
+    <input type="text" th:field="*{number}">
+    <div class="error" th:if="${#fields.hasErrors('number')}" th:errors="*{number}">Ошибка</div>
+
+    <label>Этаж (1–5)</label>
+    <input type="number" th:field="*{floor}">
+    <div class="error" th:if="${#fields.hasErrors('floor')}" th:errors="*{floor}">Ошибка</div>
+
+    <label>Вместимость</label>
+    <input type="number" th:field="*{capacity}">
+    <div class="error" th:if="${#fields.hasErrors('capacity')}" th:errors="*{capacity}">Ошибка</div>
+
+    <label>Тип кабинета</label>
+    <select th:field="*{roomType}">
+        <option value="">— выберите —</option>
+        <option th:each="t : ${roomTypes}" th:value="${t}" th:text="${t}">Обычный</option>
+    </select>
+    <div class="error" th:if="${#fields.hasErrors('roomType')}" th:errors="*{roomType}">Ошибка</div>
+
+    <button class="btn" type="submit">Сохранить</button>
+    <a class="btn btn-gray" th:href="@{/dispatcher/rooms}">Отмена</a>
+</form>
+</main>
+</body>
+</html>

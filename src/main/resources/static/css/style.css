@@ -1,0 +1,209 @@
+/* ===================================================================
+   Единый стиль системы «Школьное расписание»
+   Подключается во всех страницах: <link rel="stylesheet" th:href="@{/css/style.css}">
+   =================================================================== */
+
+/* ---------- Основа ---------- */
+:root {
+    --blue: #2f6fed;
+    --blue-dark: #2459c7;
+    --text: #1f2933;
+    --muted: #6b7785;
+    --line: #e3e8ef;
+    --bg: #f4f6fa;
+    --card: #ffffff;
+    --radius: 10px;
+}
+* { box-sizing: border-box; }
+html { min-height: 100%; background: #eaf0fb; }
+body {
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 15px; line-height: 1.45; color: var(--text);
+    margin: 0; min-height: 100vh;
+    background:
+        radial-gradient(900px 500px at 8% -5%, rgba(47,111,237,.16), transparent 60%),
+        radial-gradient(800px 500px at 100% 0%, rgba(120,90,230,.13), transparent 60%),
+        radial-gradient(900px 600px at 50% 110%, rgba(40,170,200,.12), transparent 60%),
+        linear-gradient(180deg, #f3f6fc 0%, #e8eefa 100%);
+    background-attachment: fixed;
+}
+/* Содержимое страницы по центру */
+.content { max-width: 1160px; margin: 0 auto; padding: 28px 28px 56px; }
+body.bg { min-height: 100vh; }
+h1 { margin: 0 0 16px; font-size: 26px; font-weight: 700; }
+h2 { margin: 28px 0 10px; font-size: 18px; color: #1f3a5f; }
+a { color: var(--blue); }
+button, input, select { font-family: inherit; font-size: 15px; }
+
+/* Ссылка «← На главную» вверху страницы */
+.content > p:first-child { margin: 0 0 14px; }
+.content > p:first-child a { text-decoration: none; color: var(--muted); font-weight: 600; }
+.content > p:first-child a:hover { color: var(--blue); }
+
+/* ---------- Таблицы ---------- */
+table { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--card);
+        border-radius: var(--radius); overflow: hidden; box-shadow: 0 1px 4px rgba(20,40,80,.08); }
+th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: middle; }
+th { background: #eef2f8; font-size: 13px; text-transform: uppercase; letter-spacing: .03em; color: #44546a; }
+th a { color: inherit; text-decoration: none; }
+th a:hover { color: var(--blue); }
+tbody tr:last-child td, table > tr:last-child td { border-bottom: 0; }
+tr:hover td { background: #fafbfd; }
+td:last-child .btn, td:last-child form { margin-right: 6px; }
+table:not(.schedule) td:last-child { white-space: nowrap; }
+
+/* Сетка расписания (учитель и ученик) */
+table.schedule { table-layout: fixed; }
+table.schedule th, table.schedule td { text-align: center; height: 74px; padding: 8px 10px;
+                                       border-right: 1px solid var(--line); text-transform: none;
+                                       white-space: normal; overflow-wrap: anywhere; }
+table.schedule th { height: auto; text-transform: uppercase; }
+table.schedule th:last-child, table.schedule td:last-child { border-right: 0; }
+table.schedule th:first-child, table.schedule td:first-child { width: 64px; font-weight: 700; color: var(--muted); }
+table.schedule tr:hover td { background: inherit; }
+td.window { background: #fff6dd; color: #8a6d1d; font-style: italic; }
+.subject { font-weight: 700; }
+.meta { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.time { font-size: 12px; color: var(--blue); margin-top: 2px; }
+
+/* ---------- Кнопки ---------- */
+.btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    height: 38px; padding: 0 16px; margin: 0;
+    background: var(--blue); color: #fff; text-decoration: none;
+    border: 0; border-radius: 8px; font-size: 14px; font-weight: 600; line-height: 1;
+    cursor: pointer; vertical-align: middle; transition: background .15s;
+}
+.btn:hover { background: var(--blue-dark); }
+.btn-red { background: #d9435a; }
+.btn-red:hover { background: #b9344a; }
+.btn-gray { background: #6b7785; }
+.btn-gray:hover { background: #55606c; }
+td .btn { height: 32px; padding: 0 12px; font-size: 13px; }
+
+/* Главное меню */
+.menu { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
+.menu .btn { height: 44px; padding: 0 20px; font-size: 15px; border-radius: 9px; margin: 0; }
+form.menu { margin-top: 26px; }
+
+/* ---------- Сообщения ---------- */
+.msg { background: #dff3e7; color: #17603a; padding: 11px 15px; border-radius: 8px; margin: 12px 0; }
+.err, .conflict { background: #fde4e7; color: #8f2335; padding: 11px 15px; border-radius: 8px; margin: 12px 0; }
+.error { color: #c0392b; font-size: 13px; margin-top: 4px; }
+.hint { color: var(--muted); font-size: 13px; }
+.sub { color: var(--muted); }
+.role { display: inline-block; background: #e5edff; color: var(--blue-dark); padding: 2px 10px;
+        border-radius: 999px; font-size: 13px; font-weight: 600; margin-left: 4px; }
+
+/* ---------- Формы и панели ---------- */
+form.inline { display: inline-flex; align-items: center; gap: 8px; margin: 0; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+           justify-content: space-between; margin: 0 0 16px; }
+.toolbar form { margin: 0; }
+form.search { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 14px; }
+input[type=text], input[type=password], input[type=number], input[type=date], select {
+    height: 38px; padding: 0 11px; border: 1px solid #c9d2de; border-radius: 8px;
+    background: #fff; color: var(--text);
+}
+input:focus, select:focus { outline: 2px solid #b9cffa; border-color: var(--blue); }
+.toolbar input[type=text], form.search input[type=text] { width: 260px; }
+
+/* Форма добавления и изменения (одна колонка, карточкой) */
+form.stack { max-width: 480px; background: var(--card); padding: 22px 26px 26px;
+             border-radius: var(--radius); box-shadow: 0 1px 4px rgba(20,40,80,.08); }
+form.stack label { display: block; margin-top: 14px; font-weight: 600; font-size: 14px; }
+form.stack label:first-of-type { margin-top: 0; }
+form.stack input[type=text], form.stack input[type=password], form.stack input[type=number],
+form.stack select { width: 100%; margin-top: 5px; }
+form.stack .btn { margin-top: 22px; margin-right: 8px; height: 40px; padding: 0 20px; font-size: 15px; }
+
+/* ---------- Карточка по центру (вход, регистрация, ошибки) ---------- */
+.box { max-width: 460px; margin: 50px auto; background: var(--card); padding: 28px 32px;
+       border-radius: 14px; box-shadow: 0 4px 18px rgba(20,40,80,.10); }
+.box h1 { font-size: 22px; margin: 0 0 6px; }
+.box .sub { margin: 0 0 12px; font-size: 14px; }
+.box label { display: block; margin-top: 14px; font-weight: 600; font-size: 14px; }
+.box input[type=text], .box input[type=password], .box input[type=date], .box select {
+    width: 100%; height: 42px; margin-top: 5px; }
+.box .btn { height: 42px; padding: 0 20px; margin-top: 20px; margin-right: 6px; font-size: 15px; }
+.box .btn-block { width: 100%; margin-right: 0; font-size: 16px; }
+.box .hint { color: var(--muted); }
+
+.box.narrow { max-width: 380px; margin-top: 80px; }
+.box.narrow .links { margin-top: 16px; font-size: 14px; text-align: center; }
+.box.narrow .hint { margin-top: 10px; text-align: center; }
+
+.box.center { max-width: 520px; margin-top: 90px; padding: 36px 40px; text-align: center; }
+.box.center .code { font-size: 72px; font-weight: 800; color: var(--blue); margin: 0; line-height: 1.1; }
+.box.center h1 { margin: 6px 0 12px; }
+.box.center p { color: var(--muted); line-height: 1.5; }
+.box.center .btn { margin-top: 18px; padding: 0 22px; }
+
+/* ---------- Страница «Об авторе» ---------- */
+.page { max-width: 820px; margin: 30px auto; background: var(--card); padding: 30px 36px;
+        border-radius: 14px; box-shadow: 0 4px 18px rgba(20,40,80,.10); }
+.page h1 { margin: 0 0 4px; }
+.page .btn { margin-top: 22px; }
+table.info { width: auto; background: none; box-shadow: none; border-radius: 0; }
+table.info td { border: 0; padding: 5px 20px 5px 0; vertical-align: top; }
+table.info tr:hover td { background: none; }
+table.info td:first-child { color: var(--muted); white-space: nowrap; }
+.page ul { margin: 6px 0; padding-left: 22px; }
+.page li { margin: 4px 0; }
+.layers { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.layer { background: #eef2f8; border-radius: 8px; padding: 8px 12px; font-size: 14px; }
+.arrow { color: #8a96a5; }
+
+/* ---------- Статистика ---------- */
+.cards { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+.card { background: var(--card); border-radius: var(--radius); padding: 14px 20px; min-width: 120px;
+        box-shadow: 0 1px 4px rgba(20,40,80,.08); }
+.card .num { font-size: 28px; font-weight: 700; color: #1f3a5f; }
+.card .cap { font-size: 13px; color: var(--muted); }
+.chart { max-width: 760px; background: var(--card); border-radius: var(--radius); padding: 12px 18px;
+         box-shadow: 0 1px 4px rgba(20,40,80,.08); }
+.row { display: flex; align-items: center; margin: 7px 0; }
+.lbl { width: 240px; font-size: 14px; }
+.bar-wrap { flex: 1; background: #eef2f8; border-radius: 5px; height: 20px; }
+.bar { background: var(--blue); height: 20px; border-radius: 5px; min-width: 2px; }
+.val { width: 44px; text-align: right; font-weight: 700; font-size: 14px; }
+.note { color: var(--muted); font-size: 13px; margin-top: 8px; }
+
+/* ---------- Общая шапка ---------- */
+.topbar { background: linear-gradient(90deg, #1f3a8a, #2f6fed); color: #fff;
+          box-shadow: 0 2px 10px rgba(20,40,100,.25); position: sticky; top: 0; z-index: 10; }
+.topbar-inner { max-width: 1160px; margin: 0 auto; padding: 10px 28px;
+                display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.brand { color: #fff; text-decoration: none; font-size: 18px; font-weight: 700; letter-spacing: .01em; }
+.brand-ico { margin-right: 4px; }
+.topbar-right { display: flex; align-items: center; gap: 14px; }
+.topbar-right form { margin: 0; }
+.who { font-size: 14px; }
+.topbar .role { background: rgba(255,255,255,.2); color: #fff; margin-left: 8px; }
+.btn-light { background: rgba(255,255,255,.18); color: #fff; height: 34px; padding: 0 14px; }
+.btn-light:hover { background: rgba(255,255,255,.3); }
+
+/* ---------- Главная ---------- */
+.hero { margin: 8px 0 22px; padding: 26px 30px; border-radius: 16px; color: #fff;
+        background: linear-gradient(120deg, #2f6fed 0%, #5b6cf0 55%, #7b5fe6 100%);
+        box-shadow: 0 6px 20px rgba(47,80,200,.28); }
+.hero h1 { margin: 0 0 6px; font-size: 28px; }
+.hero p { margin: 0; opacity: .92; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+.tile { display: flex; flex-direction: column; gap: 4px; padding: 20px 22px; text-decoration: none;
+        color: var(--text); background: var(--card); border-radius: 14px;
+        box-shadow: 0 1px 4px rgba(20,40,80,.08); border: 1px solid transparent;
+        transition: transform .15s, box-shadow .15s, border-color .15s; }
+.tile:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(20,40,100,.14); border-color: #c9d8fb; }
+.tile-ico { font-size: 30px; line-height: 1.2; }
+.tile-title { font-size: 17px; font-weight: 700; margin-top: 4px; }
+.tile-text { font-size: 13px; color: var(--muted); }
+.tile-soft { background: rgba(255,255,255,.7); }
+
+/* ---------- Мобильные экраны ---------- */
+@media (max-width: 700px) {
+    .content { padding: 18px 14px 40px; }
+    .topbar-inner { padding: 10px 14px; }
+    .hero { padding: 20px; }
+    .toolbar input[type=text], form.search input[type=text] { width: 100%; }
+}

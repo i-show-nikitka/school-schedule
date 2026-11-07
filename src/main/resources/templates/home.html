@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Школьное расписание</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+<main class="content">
+
+    <section class="hero">
+        <h1>Здравствуйте, <span th:text="${username}">user</span>!</h1>
+        <p>Информационно-справочная система школьного расписания. Выберите нужный раздел.</p>
+    </section>
+
+    <div class="tiles">
+        <a class="tile" th:if="${isTeacher}" th:href="@{/teacher/schedule}">
+            <span class="tile-ico">📅</span><span class="tile-title">Моё расписание</span>
+            <span class="tile-text">Ваши уроки, классы, кабинеты и окна</span></a>
+        <a class="tile" th:if="${isStudent}" th:href="@{/student/schedule}">
+            <span class="tile-ico">📅</span><span class="tile-title">Расписание класса</span>
+            <span class="tile-text">Уроки вашего класса на неделю</span></a>
+        <a class="tile" th:if="${isDispatcher}" th:href="@{/dispatcher/lessons}">
+            <span class="tile-ico">🗓️</span><span class="tile-title">Управление расписанием</span>
+            <span class="tile-text">Добавление, изменение и удаление уроков</span></a>
+        <a class="tile" th:if="${isDispatcher}" th:href="@{/dispatcher/teachers}">
+            <span class="tile-ico">👩‍🏫</span><span class="tile-title">Учителя</span>
+            <span class="tile-text">Справочник учителей</span></a>
+        <a class="tile" th:if="${isDispatcher}" th:href="@{/dispatcher/subjects}">
+            <span class="tile-ico">📚</span><span class="tile-title">Предметы</span>
+            <span class="tile-text">Справочник школьных предметов</span></a>
+        <a class="tile" th:if="${isDispatcher}" th:href="@{/dispatcher/rooms}">
+            <span class="tile-ico">🏫</span><span class="tile-title">Кабинеты</span>
+            <span class="tile-text">Номера, этажи, вместимость, тип</span></a>
+        <a class="tile" th:if="${isDispatcher}" th:href="@{/dispatcher/classes}">
+            <span class="tile-ico">🎒</span><span class="tile-title">Классы</span>
+            <span class="tile-text">Классы, смены и классные руководители</span></a>
+        <a class="tile" th:if="${isAdmin}" th:href="@{/admin/users}">
+            <span class="tile-ico">👥</span><span class="tile-title">Пользователи</span>
+            <span class="tile-text">Учётные записи, роли и пароли</span></a>
+        <a class="tile" th:if="${isDispatcher}" th:href="@{/dispatcher/stats}">
+            <span class="tile-ico">📊</span><span class="tile-title">Статистика</span>
+            <span class="tile-text">Нагрузка учителей и кабинетов</span></a>
+        <a class="tile tile-soft" th:href="@{/account/password}">
+            <span class="tile-ico">🔑</span><span class="tile-title">Сменить пароль</span>
+            <span class="tile-text">Безопасность вашей учётной записи</span></a>
+        <a class="tile tile-soft" th:href="@{/about}">
+            <span class="tile-ico">ℹ️</span><span class="tile-title">Об авторе</span>
+            <span class="tile-text">О проекте и технологиях</span></a>
+    </div>
+
+</main>
+</body>
+</html>

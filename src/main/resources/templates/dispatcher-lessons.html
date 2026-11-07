@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Управление расписанием</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+<main class="content">
+<p><a th:href="@{/}">← На главную</a></p>
+<h1>Управление расписанием</h1>
+
+<div class="msg" th:if="${message}" th:text="${message}">Сообщение</div>
+
+<div class="toolbar">
+    <form class="inline" method="get" th:action="@{/dispatcher/lessons}">
+        Класс:
+        <select name="classId" onchange="this.form.submit()">
+            <option value="">Все классы</option>
+            <option th:each="c : ${classes}" th:value="${c.id}" th:text="${c.name}"
+                    th:selected="${c.id == selectedClassId}">5А</option>
+        </select>
+    </form>
+    <a class="btn" th:href="@{/dispatcher/lessons/new}">+ Добавить урок</a>
+</div>
+
+<table>
+    <thead>
+    <tr>
+        <th>Класс</th><th>День</th><th>Урок</th><th>Предмет</th>
+        <th>Учитель</th><th>Кабинет</th><th>Действия</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="l : ${lessons}">
+        <td th:text="${l.schoolClass.name}">5А</td>
+        <td th:text="${dayNames[l.dayOfWeek]}">Пн</td>
+        <td th:text="${l.lessonNumber}">1</td>
+        <td th:text="${l.subject.name}">Математика</td>
+        <td th:text="${l.teacher.fullName}">Иванова</td>
+        <td th:text="${l.room.number}">101</td>
+        <td>
+            <a class="btn" th:href="@{/dispatcher/lessons/{id}/edit(id=${l.id})}">Изменить</a>
+            <form class="inline" method="post" th:action="@{/dispatcher/lessons/{id}/delete(id=${l.id})}"
+                  onsubmit="return confirm('Удалить этот урок?')">
+                <button class="btn btn-red" type="submit">Удалить</button>
+            </form>
+        </td>
+    </tr>
+    <tr th:if="${#lists.isEmpty(lessons)}">
+        <td colspan="7">Уроков нет</td>
+    </tr>
+    </tbody>
+</table>
+</main>
+</body>
+</html>

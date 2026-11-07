@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${title}">Учитель</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+<main class="content">
+<p><a th:href="@{/dispatcher/teachers}">← К списку учителей</a></p>
+<h1 th:text="${title}">Добавить учителя</h1>
+
+<form class="stack" method="post" th:action="@{${action}}" th:object="${form}">
+
+    <label>ФИО</label>
+    <input type="text" th:field="*{fullName}">
+    <div class="error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}">Ошибка</div>
+
+    <label>Email</label>
+    <input type="text" th:field="*{email}">
+    <div class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Ошибка</div>
+
+    <label>Телефон</label>
+    <input type="text" th:field="*{phone}">
+    <div class="error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}">Ошибка</div>
+
+    <button class="btn" type="submit">Сохранить</button>
+    <a class="btn btn-gray" th:href="@{/dispatcher/teachers}">Отмена</a>
+</form>
+</main>
+</body>
+</html>

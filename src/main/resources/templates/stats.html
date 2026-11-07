@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Статистика</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+<main class="content">
+<p><a th:href="@{/}">← На главную</a></p>
+<h1>Статистика</h1>
+
+<h2>Итоги</h2>
+<div class="cards">
+    <div class="card" th:each="t : ${totals}">
+        <div class="num" th:text="${t.value}">0</div>
+        <div class="cap" th:text="${t.key}">Подпись</div>
+    </div>
+</div>
+
+<h2>Пользователи по ролям</h2>
+<div class="chart">
+    <div class="row" th:each="r : ${usersByRole}">
+        <div class="lbl" th:text="${r.label}">Роль</div>
+        <div class="bar-wrap"><div class="bar" th:style="'width:' + ${r.percent} + '%'"></div></div>
+        <div class="val" th:text="${r.value}">0</div>
+    </div>
+</div>
+
+<h2>Нагрузка учителей (уроков в неделю)</h2>
+<div class="chart">
+    <div class="row" th:each="r : ${teacherLoad}">
+        <div class="lbl" th:text="${r.label}">Учитель</div>
+        <div class="bar-wrap"><div class="bar" th:style="'width:' + ${r.percent} + '%'"></div></div>
+        <div class="val" th:text="${r.value}">0</div>
+    </div>
+</div>
+
+<h2>Занятость кабинетов (уроков в неделю)</h2>
+<div class="chart">
+    <div class="row" th:each="r : ${roomLoad}">
+        <div class="lbl" th:text="'Кабинет ' + ${r.label}">Кабинет</div>
+        <div class="bar-wrap"><div class="bar" th:style="'width:' + ${r.percent} + '%'"></div></div>
+        <div class="val" th:text="${r.value}">0</div>
+    </div>
+</div>
+
+<h2>Уроков по классам</h2>
+<div class="chart">
+    <div class="row" th:each="r : ${classLoad}">
+        <div class="lbl" th:text="'Класс ' + ${r.label}">Класс</div>
+        <div class="bar-wrap"><div class="bar" th:style="'width:' + ${r.percent} + '%'"></div></div>
+        <div class="val" th:text="${r.value}">0</div>
+    </div>
+</div>
+<p class="note">Длина полоски показывает значение относительно наибольшего в группе.</p>
+</main>
+</body>
+</html>

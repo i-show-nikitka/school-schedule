@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Пользователь</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+<main class="content">
+<p><a th:href="@{/admin/users}">← К списку пользователей</a></p>
+<h1 th:text="${userId == null} ? 'Новый пользователь' : 'Изменить пользователя'">Пользователь</h1>
+
+<form class="stack" method="post" th:object="${userForm}"
+      th:action="${userId == null} ? @{/admin/users/new} : @{/admin/users/{id}/edit(id=${userId})}">
+
+    <div class="conflict" th:if="${#fields.hasGlobalErrors()}">
+        <div th:each="err : ${#fields.globalErrors()}" th:text="${err}">Ошибка</div>
+    </div>
+
+    <label>Логин</label>
+    <input type="text" th:field="*{username}" th:attr="readonly=${userId != null}">
+    <div class="error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}">Ошибка</div>
+
+    <div th:if="${userId == null}">
+        <label>Пароль (не короче 8 символов)</label>
+        <input type="password" th:field="*{password}">
+    </div>
+
+    <label>Роль</label>
+    <select th:field="*{role}">
+        <option value="">— выберите —</option>
+        <option th:each="r : ${roles}" th:value="${r}" th:text="${r}">ROLE</option>
+    </select>
+    <div class="error" th:if="${#fields.hasErrors('role')}" th:errors="*{role}">Ошибка</div>
+
+    <label>Учитель (только для роли TEACHER)</label>
+    <select th:field="*{teacherId}">
+        <option value="">— не выбран —</option>
+        <option th:each="t : ${teachers}" th:value="${t.id}" th:text="${t.fullName}">Учитель</option>
+    </select>
+
+    <label>Ученик (только для роли STUDENT)</label>
+    <select th:field="*{studentId}">
+        <option value="">— не выбран —</option>
+        <option th:each="s : ${students}" th:value="${s.id}" th:text="${s.fullName}">Ученик</option>
+    </select>
+    <div class="hint">Для ADMIN и DISPATCHER учителя и ученика выбирать не нужно.</div>
+
+    <button class="btn" type="submit">Сохранить</button>
+    <a class="btn btn-gray" th:href="@{/admin/users}">Отмена</a>
+</form>
+</main>
+</body>
+</html>

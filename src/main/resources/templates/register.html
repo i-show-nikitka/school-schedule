@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Регистрация</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="bg">
+<div class="box">
+    <h1>Регистрация ученика</h1>
+    <p class="sub">Выберите себя из списка, подтвердите дату рождения и придумайте логин и пароль.</p>
+
+    <form method="post" th:object="${registerForm}" th:action="@{/register}">
+
+        <div class="conflict" th:if="${#fields.hasGlobalErrors()}">
+            <div th:each="err : ${#fields.globalErrors()}" th:text="${err}">Ошибка</div>
+        </div>
+
+        <label>Ученик</label>
+        <select th:field="*{studentId}">
+            <option value="">— выберите себя —</option>
+            <option th:each="s : ${students}" th:value="${s.id}"
+                    th:text="${s.fullName + ' (' + s.schoolClass.name + ')'}">Ученик</option>
+        </select>
+        <div class="error" th:if="${#fields.hasErrors('studentId')}" th:errors="*{studentId}">Ошибка</div>
+        <div class="hint" th:if="${#lists.isEmpty(students)}">Все ученики уже зарегистрированы.</div>
+
+        <label>Дата рождения</label>
+        <input type="date" th:field="*{birthDate}">
+        <div class="error" th:if="${#fields.hasErrors('birthDate')}" th:errors="*{birthDate}">Ошибка</div>
+
+        <label>Логин</label>
+        <input type="text" th:field="*{username}">
+        <div class="error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}">Ошибка</div>
+
+        <label>Пароль (не короче 8 символов)</label>
+        <input type="password" th:field="*{password}">
+
+        <label>Повторите пароль</label>
+        <input type="password" th:field="*{confirmPassword}">
+
+        <button class="btn" type="submit">Зарегистрироваться</button>
+        <a class="btn btn-gray" th:href="@{/login}">Назад ко входу</a>
+    </form>
+</div>
+</body>
+</html>
