@@ -9,10 +9,10 @@
 Java 25, Spring Boot 4.1.2 (MVC, Data JPA, Security), Thymeleaf, PostgreSQL, Maven, JUnit 5, JaCoCo.
 
 ## Запуск
-1. Создать БД PostgreSQL `school_schedule` и загрузить схему/демо-данные (SQL-дамп лежит отдельно от кода).
+1. Создать БД PostgreSQL `school_schedule` и загрузить схему с демо-данными из `db/school_schedule_demo.sql` (пароль всех демо-аккаунтов: `password123`, логины: `admin`, `dispatcher`, `ivanova`, `student1` и др.).
 2. Проверить логин и пароль БД в `src/main/resources/application.properties`.
 3. Запустить: `./mvnw spring-boot:run` (Windows: `.\mvnw.cmd spring-boot:run`) и открыть http://localhost:8080
 4. Тесты и покрытие: `.\mvnw.cmd test` (отчёт JaCoCo: `target/site/jacoco/index.html`).
 
 ## Тесты
-188 тестов, покрытие JaCoCo: 88 % инструкций, 80 % ветвлений.
+192 теста, покрытие JaCoCo: 89 % инструкций, 80 % ветвлений.

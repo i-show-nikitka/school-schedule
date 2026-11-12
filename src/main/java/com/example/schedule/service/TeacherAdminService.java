@@ -47,7 +47,7 @@ public class TeacherAdminService {
     @Transactional(readOnly = true)
     public TeacherForm getForm(Integer id) {
         Teacher t = teachers.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Учитель не найден: " + id));
+                .orElseThrow(() -> new NotFoundException("Учитель не найден: " + id));
         TeacherForm f = new TeacherForm();
         f.setFullName(t.getFullName());
         f.setEmail(t.getEmail());
@@ -59,7 +59,7 @@ public class TeacherAdminService {
     public Teacher save(Integer id, TeacherForm f) {
         Teacher t = (id == null)
                 ? new Teacher()
-                : teachers.findById(id).orElseThrow(() -> new IllegalArgumentException("Учитель не найден: " + id));
+                : teachers.findById(id).orElseThrow(() -> new NotFoundException("Учитель не найден: " + id));
         t.setFullName(f.getFullName().trim());
         t.setEmail(blankToNull(f.getEmail()));
         t.setPhone(blankToNull(f.getPhone()));

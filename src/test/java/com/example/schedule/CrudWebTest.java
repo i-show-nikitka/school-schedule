@@ -329,4 +329,30 @@ class CrudWebTest {
                 .andReturn().getResponse().getContentAsString();
         assertTrue(page.contains("Выберите себя из списка"));
     }
+
+    // ---------- Несуществующие записи ----------
+
+    @Test
+    void editMissingLessonReturns404() throws Exception {
+        mvc.perform(get("/dispatcher/lessons/999999/edit").with(dispatcher))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void editMissingTeacherReturns404() throws Exception {
+        mvc.perform(get("/dispatcher/teachers/999999/edit").with(dispatcher))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void editMissingSubjectReturns404() throws Exception {
+        mvc.perform(get("/dispatcher/subjects/999999/edit").with(dispatcher))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void editMissingRoomReturns404() throws Exception {
+        mvc.perform(get("/dispatcher/rooms/999999/edit").with(dispatcher))
+                .andExpect(status().isNotFound());
+    }
 }

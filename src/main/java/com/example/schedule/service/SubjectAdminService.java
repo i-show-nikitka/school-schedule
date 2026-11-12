@@ -36,7 +36,7 @@ public class SubjectAdminService {
     @Transactional(readOnly = true)
     public SubjectForm getForm(Integer id) {
         Subject s = subjects.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Предмет не найден: " + id));
+                .orElseThrow(() -> new NotFoundException("Предмет не найден: " + id));
         SubjectForm f = new SubjectForm();
         f.setName(s.getName());
         return f;
@@ -55,7 +55,7 @@ public class SubjectAdminService {
 
         Subject s = (id == null)
                 ? new Subject()
-                : subjects.findById(id).orElseThrow(() -> new IllegalArgumentException("Предмет не найден: " + id));
+                : subjects.findById(id).orElseThrow(() -> new NotFoundException("Предмет не найден: " + id));
         s.setName(name);
         return subjects.save(s);
     }

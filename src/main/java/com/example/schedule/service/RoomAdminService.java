@@ -53,7 +53,7 @@ public class RoomAdminService {
     @Transactional(readOnly = true)
     public RoomForm getForm(Integer id) {
         Room r = rooms.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Кабинет не найден: " + id));
+                .orElseThrow(() -> new NotFoundException("Кабинет не найден: " + id));
         RoomForm f = new RoomForm();
         f.setNumber(r.getNumber());
         f.setFloor(r.getFloor());
@@ -75,7 +75,7 @@ public class RoomAdminService {
 
         Room r = (id == null)
                 ? new Room()
-                : rooms.findById(id).orElseThrow(() -> new IllegalArgumentException("Кабинет не найден: " + id));
+                : rooms.findById(id).orElseThrow(() -> new NotFoundException("Кабинет не найден: " + id));
         r.setNumber(number);
         r.setFloor(f.getFloor());
         r.setCapacity(f.getCapacity());

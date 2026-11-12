@@ -75,7 +75,7 @@ public class LessonAdminService {
     @Transactional(readOnly = true)
     public LessonForm getForm(Integer id) {
         Lesson l = lessons.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Урок не найден: " + id));
+                .orElseThrow(() -> new NotFoundException("Урок не найден: " + id));
         LessonForm f = new LessonForm();
         f.setClassId(l.getSchoolClass().getId());
         f.setDayOfWeek(l.getDayOfWeek());
@@ -99,7 +99,7 @@ public class LessonAdminService {
 
         Lesson lesson = (id == null)
                 ? new Lesson()
-                : lessons.findById(id).orElseThrow(() -> new IllegalArgumentException("Урок не найден: " + id));
+                : lessons.findById(id).orElseThrow(() -> new NotFoundException("Урок не найден: " + id));
 
         lesson.setDayOfWeek(f.getDayOfWeek());
         lesson.setLessonNumber(f.getLessonNumber());
