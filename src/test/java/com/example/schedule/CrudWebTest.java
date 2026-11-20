@@ -285,6 +285,13 @@ class CrudWebTest {
     }
 
     @Test
+    void userFormWithoutUsernameIsShownAgainInsteadOf500() throws Exception {
+        mvc.perform(post("/admin/users/new").with(admin).with(csrf())
+                        .param("password", "password123").param("role", "DISPATCHER"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
     void userListSupportsSortingAndSearch() throws Exception {
         for (String sort : List.of("username", "role")) {
             mvc.perform(get("/admin/users").with(admin).param("sort", sort).param("dir", "desc"))

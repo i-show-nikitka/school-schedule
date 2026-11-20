@@ -1,11 +1,13 @@
 package com.example.schedule.dto;
 
 import com.example.schedule.entity.Role;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 
 public class UserForm {
 
+    @NotBlank(message = "Введите логин")
     @Pattern(regexp = "[A-Za-z0-9_.]{3,50}",
             message = "Логин: от 3 до 50 символов, латинские буквы, цифры, точка и _")
     private String username;

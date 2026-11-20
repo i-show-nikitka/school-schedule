@@ -858,6 +858,24 @@ ALTER TABLE ONLY public.users
 
 
 --
+-- Name: users uq_users_teacher; Type: CONSTRAINT; Schema: public; Owner: -
+-- Один аккаунт на одного учителя
+--
+
+ALTER TABLE ONLY public.users
+    ADD CONSTRAINT uq_users_teacher UNIQUE (teacher_id);
+
+
+--
+-- Name: users uq_users_student; Type: CONSTRAINT; Schema: public; Owner: -
+-- Один аккаунт на одного ученика
+--
+
+ALTER TABLE ONLY public.users
+    ADD CONSTRAINT uq_users_student UNIQUE (student_id);
+
+
+--
 -- TOC entry 4935 (class 1259 OID 35468)
 -- Name: idx_lessons_class; Type: INDEX; Schema: public; Owner: -
 --

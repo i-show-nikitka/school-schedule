@@ -321,4 +321,12 @@ class FormValidationTest {
         assertTrue(hasErrorOn(errors, "role"));
         assertTrue(hasErrorOn(errors, "username"));
     }
+
+    @Test
+    void userForm_missingUsername_error() {
+        // запрос без поля логина: раньше это приводило к NullPointerException в сервисе
+        UserForm f = new UserForm();
+        f.setRole(Role.DISPATCHER);
+        assertTrue(hasErrorOn(validator.validate(f), "username"));
+    }
 }
