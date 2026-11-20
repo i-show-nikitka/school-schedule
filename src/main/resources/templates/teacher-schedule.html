@@ -2,6 +2,7 @@
 <html lang="ru" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Моё расписание</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
@@ -11,7 +12,7 @@
 <p><a th:href="@{/}">← На главную</a></p>
 <h1>Расписание: <span th:text="${teacher.fullName}">Учитель</span></h1>
 
-<table class="schedule">
+<div class="table-wrap"><table class="schedule">
     <thead>
     <tr>
         <th>Урок</th>
@@ -32,7 +33,7 @@
         </td>
     </tr>
     </tbody>
-</table>
+</table></div>
 </main>
 </body>
 </html>

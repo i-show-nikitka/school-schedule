@@ -2,6 +2,7 @@
 <html lang="ru" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Управление расписанием</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
@@ -25,6 +26,7 @@
     <a class="btn" th:href="@{/dispatcher/lessons/new}">+ Добавить урок</a>
 </div>
 
+<div class="table-wrap">
 <table>
     <thead>
     <tr>
@@ -53,6 +55,17 @@
     </tr>
     </tbody>
 </table>
+</div>
+
+<div class="pager" th:if="${totalPages > 1}">
+    <a th:if="${page > 1}" th:href="@{/dispatcher/lessons(classId=${selectedClassId},page=${page - 1})}">←</a>
+    <th:block th:each="p : ${#numbers.sequence(1, totalPages)}">
+        <span class="cur" th:if="${p == page}" th:text="${p}">1</span>
+        <a th:unless="${p == page}" th:href="@{/dispatcher/lessons(classId=${selectedClassId},page=${p})}" th:text="${p}">2</a>
+    </th:block>
+    <a th:if="${page < totalPages}" th:href="@{/dispatcher/lessons(classId=${selectedClassId},page=${page + 1})}">→</a>
+    <span class="total" th:text="|Всего уроков: ${total}|">Всего уроков: 106</span>
+</div>
 </main>
 </body>
 </html>

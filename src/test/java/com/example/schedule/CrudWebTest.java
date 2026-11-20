@@ -29,6 +29,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
@@ -226,6 +227,18 @@ class CrudWebTest {
     void lessonListCanBeFilteredByClass() throws Exception {
         mvc.perform(get("/dispatcher/lessons").with(dispatcher).param("classId", "1"))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    void lessonListIsPaged() throws Exception {
+        // 106 демо-уроков по 20 на страницу: вторая страница существует
+        mvc.perform(get("/dispatcher/lessons").with(dispatcher).param("page", "2"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("page", 2));
+        // неверный номер страницы не ломает список, а приводится к первой
+        mvc.perform(get("/dispatcher/lessons").with(dispatcher).param("page", "0"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("page", 1));
     }
 
     // ---------- Пользователи ----------

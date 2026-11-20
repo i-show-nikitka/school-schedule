@@ -1,6 +1,7 @@
 package com.example.schedule.controller;
 
 import com.example.schedule.dto.LessonForm;
+import com.example.schedule.entity.Lesson;
 import com.example.schedule.service.LessonAdminService;
 import com.example.schedule.service.ScheduleConflictException;
 import jakarta.validation.Valid;
@@ -22,6 +23,8 @@ import java.util.List;
 @RequestMapping("/dispatcher/lessons")
 public class DispatcherLessonController {
 
+    private static final int PAGE_SIZE = 20;
+
     private static final List<String> DAY_SHORT = List.of("", "Пн", "Вт", "Ср", "Чт", "Пт");
 
     private final LessonAdminService service;
@@ -32,8 +35,19 @@ public class DispatcherLessonController {
 
 
     @GetMapping
-    public String list(@RequestParam(required = false) Integer classId, Model model) {
-        model.addAttribute("lessons", service.findLessons(classId));
+    public String list(@RequestParam(required = false) Integer classId,
+                       @RequestParam(defaultValue = "1") int page, Model model) {
+        List<Lesson> all = service.findLessons(classId);
+        // Постраничный вывод: по PAGE_SIZE уроков на страницу.
+        // Номер страницы приводится к допустимому диапазону, чтобы ?page=0 или ?page=999 не ломали страницу.
+        int totalPages = Math.max(1, (all.size() + PAGE_SIZE - 1) / PAGE_SIZE);
+        int current = Math.min(Math.max(page, 1), totalPages);
+        int from = (current - 1) * PAGE_SIZE;
+        int to = Math.min(from + PAGE_SIZE, all.size());
+        model.addAttribute("lessons", all.subList(from, to));
+        model.addAttribute("page", current);
+        model.addAttribute("totalPages", totalPages);
+        model.addAttribute("total", all.size());
         model.addAttribute("classes", service.allClasses());
         model.addAttribute("selectedClassId", classId);
         model.addAttribute("dayNames", DAY_SHORT);
