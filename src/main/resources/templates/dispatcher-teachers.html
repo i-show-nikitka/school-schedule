@@ -9,7 +9,7 @@
 <body>
 <div th:replace="~{fragments :: header}"></div>
 <main class="content">
-<p><a th:href="@{/}">← На главную</a></p>
+<a th:replace="~{fragments :: backHome}"></a>
 <h1>Учителя</h1>
 
 <div class="msg" th:if="${message}" th:text="${message}">Сообщение</div>

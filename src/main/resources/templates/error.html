@@ -11,7 +11,7 @@
     <p class="code"><span th:text="${status}">500</span></p>
     <h1>Что-то пошло не так</h1>
     <p>Произошла ошибка при обработке запроса. Попробуйте вернуться на главную и повторить действие.</p>
-    <a class="btn" th:href="@{/}">На главную</a>
+    <a th:replace="~{fragments :: backHome}"></a>
 </div>
 </body>
 </html>

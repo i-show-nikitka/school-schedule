@@ -85,6 +85,18 @@ td.window { background: var(--accent-soft); color: #8a5d16; font-style: italic; 
 .btn-red:hover { background: var(--danger-dark); }
 .btn-gray { background: #6f7671; }
 .btn-gray:hover { background: #5a605c; }
+.btn-outline { background: var(--card); color: var(--primary-dark); border: 1px solid var(--line); }
+.btn-outline:hover { background: var(--primary-soft); border-color: var(--primary); }
+.back-home {
+    gap: 8px; margin-bottom: 12px; padding: 0 13px;
+    border: 1px solid var(--line); border-radius: 8px;
+    background: var(--primary-soft); color: var(--primary-dark);
+}
+.back-home:hover { background: var(--card); border-color: var(--primary); }
+.directory-toolbar .btn { gap: 7px; }
+.directory-toolbar .btn:focus-visible, .back-home:focus-visible {
+    outline: 2px solid var(--primary); outline-offset: 2px;
+}
 td .btn { height: 32px; padding: 0 12px; font-size: 13px; }
 
 /* Главное меню */

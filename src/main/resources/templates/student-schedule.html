@@ -9,7 +9,7 @@
 <body>
 <div th:replace="~{fragments :: header}"></div>
 <main class="content">
-<p><a th:href="@{/}">← На главную</a></p>
+<a th:replace="~{fragments :: backHome}"></a>
 <h1>Расписание класса <span th:text="${schoolClass.name}">5А</span></h1>
 
 <div class="table-wrap"><table class="schedule">

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Добавить ученика</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+<main class="content">
+    <p><a th:href="@{/dispatcher/students}">← К списку учеников</a></p>
+    <h1>Добавить ученика</h1>
+    <form class="stack" method="post" th:action="@{/dispatcher/students/new}" th:object="${form}">
+        <div class="conflict" th:if="${#fields.hasGlobalErrors()}">
+            <div th:each="error : ${#fields.globalErrors()}" th:text="${error}"></div>
+        </div>
+        <label for="fullName">ФИО</label>
+        <input type="text" th:field="*{fullName}" maxlength="120" required>
+        <div class="error" th:errors="*{fullName}"></div>
+
+        <label for="birthDate">Дата рождения</label>
+        <input type="date" th:field="*{birthDate}" required>
+        <div class="error" th:errors="*{birthDate}"></div>
+
+        <label for="classId">Класс</label>
+        <select th:field="*{classId}" required>
+            <option value="">— выберите класс —</option>
+            <option th:each="schoolClass : ${classes}" th:value="${schoolClass.id}"
+                    th:text="${schoolClass.name}"></option>
+        </select>
+        <div class="error" th:errors="*{classId}"></div>
+
+        <button class="btn" type="submit">Сохранить</button>
+        <a class="btn btn-gray" th:href="@{/dispatcher/students}">Отмена</a>
+    </form>
+</main>
+</body>
+</html>

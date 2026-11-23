@@ -9,11 +9,13 @@ import com.example.schedule.repository.AppUserRepository;
 import com.example.schedule.repository.LessonRepository;
 import com.example.schedule.repository.RoomRepository;
 import com.example.schedule.repository.SchoolClassRepository;
+import com.example.schedule.repository.StudentRepository;
 import com.example.schedule.repository.TeacherRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.data.domain.Sort;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -23,12 +25,14 @@ import org.springframework.web.context.WebApplicationContext;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -52,6 +56,8 @@ class CrudWebTest {
     private LessonRepository lessons;
     @Autowired
     private AppUserRepository users;
+    @Autowired
+    private StudentRepository students;
 
     private MockMvc mvc;
 
@@ -77,6 +83,40 @@ class CrudWebTest {
 
     private AppUser findUser(String username) {
         return users.findByUsername(username).orElseThrow();
+    }
+
+    @Test
+    void dispatcherAddsStudentForRegistrationAndCanDeleteAfterAccountRemoval() throws Exception {
+        String fullName = "Тестовый ученик из формы";
+        String username = "student.web.test";
+        mvc.perform(get("/dispatcher/students/new").with(dispatcher))
+                .andExpect(status().isOk());
+        mvc.perform(post("/dispatcher/students/new").with(dispatcher).with(csrf())
+                        .param("fullName", fullName).param("birthDate", "2012-05-20")
+                        .param("classId", findClass("5А").getId().toString()))
+                .andExpect(status().is3xxRedirection());
+        var student = students.findByFullNameContainingIgnoreCase(fullName, Sort.unsorted()).get(0);
+        String deletePath = "/dispatcher/students/" + student.getId() + "/delete";
+
+        mvc.perform(get("/dispatcher/students").with(dispatcher).param("q", fullName))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("students", List.of(student)));
+        mvc.perform(get("/dispatcher/students").with(user("student1").roles("STUDENT")))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/register").with(csrf())
+                        .param("studentId", student.getId().toString()).param("birthDate", "2012-05-20")
+                        .param("username", username).param("password", "password123")
+                        .param("confirmPassword", "password123"))
+                .andExpect(status().is3xxRedirection());
+        int userId = findUser(username).getId();
+        mvc.perform(post(deletePath).with(dispatcher).with(csrf()))
+                .andExpect(flash().attributeExists("error"));
+        assertTrue(students.existsById(student.getId()));
+        mvc.perform(post("/admin/users/" + userId + "/delete").with(admin).with(csrf()))
+                .andExpect(status().is3xxRedirection());
+        mvc.perform(post(deletePath).with(dispatcher).with(csrf()))
+                .andExpect(flash().attributeExists("message"));
+        assertFalse(students.existsById(student.getId()));
     }
 
     // ---------- Кабинеты ----------
