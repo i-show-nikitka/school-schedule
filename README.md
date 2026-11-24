@@ -15,4 +15,32 @@ Java 25, Spring Boot 4.1.2 (MVC, Data JPA, Security), Thymeleaf, PostgreSQL, Mav
 4. Тесты и покрытие: `.\mvnw.cmd test` (отчёт JaCoCo: `target/site/jacoco/index.html`).
 
 ## Тесты
-192 теста, покрытие JaCoCo: 89 % инструкций, 80 % ветвлений.
+Тесты приложения используют PostgreSQL с загруженными демоданными.
+
+## Миграции PostgreSQL
+
+Flyway применяет миграции из `src/main/resources/db/migration` при запуске приложения с `SPRING_FLYWAY_ENABLED=true`. Миграция `V1__initial_schema.sql` создаёт таблицы, ограничения, индексы и последовательности. После неё Hibernate проверяет схему в режиме `validate`.
+
+Для запуска на чистой базе создайте пустую базу `school_schedule_migration` в PostgreSQL и выполните в PowerShell из папки проекта:
+
+```powershell
+$env:SPRING_DATASOURCE_URL = 'jdbc:postgresql://localhost:5432/school_schedule_migration'
+$env:SPRING_FLYWAY_ENABLED = 'true'
+.\mvnw.cmd spring-boot:run
+```
+
+При необходимости задайте `SPRING_DATASOURCE_USERNAME` и `SPRING_DATASOURCE_PASSWORD` для этой базы. После запуска выполните в PostgreSQL:
+
+```sql
+SELECT version, description, success FROM public.flyway_schema_history;
+```
+
+Для демонстрации и тестов один раз загрузите данные в пустые таблицы после применения миграции:
+
+```powershell
+psql -h localhost -U postgres -d school_schedule_migration -v ON_ERROR_STOP=1 -f db/demo_data.sql
+```
+
+В той же сессии PowerShell с переменными окружения можно запустить `.\mvnw.cmd test`. Для возврата к обычному локальному запуску откройте новую сессию терминала.
+
+Для существующей базы обычный запуск оставляет Flyway выключенным. Перед подключением такой базы к Flyway сделайте резервную копию, сверите её схему с `V1` и зафиксируйте исходную версию командой Flyway `baseline` с версией `1`. После этого можно включить автоматическое применение следующих миграций. Полный дамп `db/school_schedule_demo.sql` предназначен для восстановления схемы вместе с данными.
