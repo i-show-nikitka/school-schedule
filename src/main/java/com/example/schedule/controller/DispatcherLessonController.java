@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 
@@ -23,6 +25,8 @@ import java.util.List;
 @Controller
 @RequestMapping("/dispatcher/lessons")
 public class DispatcherLessonController {
+    private static final Logger log =
+            LoggerFactory.getLogger(DispatcherLessonController.class);
 
     private static final int PAGE_SIZE = 20;
 
@@ -68,7 +72,8 @@ public class DispatcherLessonController {
                          BindingResult result, Model model, RedirectAttributes redirect) {
         if (!result.hasErrors()) {
             try {
-                service.save(null, form);
+                Lesson lesson = service.save(null, form);
+                log.info("Создан урок: id={}", lesson.getId());
                 redirect.addFlashAttribute("message", "Урок добавлен");
                 return "redirect:/dispatcher/lessons";
             } catch (ScheduleConflictException | ReferenceDataException e) {
@@ -94,6 +99,7 @@ public class DispatcherLessonController {
         if (!result.hasErrors()) {
             try {
                 service.save(id, form);
+                log.info("Изменён урок: id={}", id);
                 redirect.addFlashAttribute("message", "Урок изменён");
                 return "redirect:/dispatcher/lessons";
             } catch (ScheduleConflictException | ReferenceDataException e) {
@@ -108,6 +114,7 @@ public class DispatcherLessonController {
     @PostMapping("/{id}/delete")
     public String delete(@PathVariable Integer id, RedirectAttributes redirect) {
         service.delete(id);
+        log.info("Удалён урок: id={}", id);
         redirect.addFlashAttribute("message", "Урок удалён");
         return "redirect:/dispatcher/lessons";
     }
