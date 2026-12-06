@@ -35,14 +35,14 @@ public class StudentAdminService {
     }
 
     @Transactional
-    public void create(StudentForm form) {
+    public Student create(StudentForm form) {
         Student student = new Student();
         student.setFullName(form.fullName().strip());
         student.setBirthDate(form.birthDate());
         student.setSchoolClass(classes.findById(form.classId())
                 .orElseThrow(() -> new ReferenceDataException("Выбранный класс не найден")));
         try {
-            students.saveAndFlush(student);
+            return students.saveAndFlush(student);
         } catch (DataIntegrityViolationException e) {
             throw new ReferenceDataException("Не удалось добавить ученика. Проверьте, что выбранный класс существует.");
         }

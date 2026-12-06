@@ -1,10 +1,13 @@
 package com.example.schedule.controller;
 
 import com.example.schedule.dto.StudentForm;
+import com.example.schedule.entity.Student;
 import com.example.schedule.service.ClassAdminService;
 import com.example.schedule.service.ReferenceDataException;
 import com.example.schedule.service.StudentAdminService;
 import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -19,6 +22,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 @RequestMapping("/dispatcher/students")
 public class DispatcherStudentController {
+
+    private static final Logger log =
+            LoggerFactory.getLogger(DispatcherStudentController.class);
 
     private final StudentAdminService students;
     private final ClassAdminService classes;
@@ -46,7 +52,8 @@ public class DispatcherStudentController {
                          BindingResult result, Model model, RedirectAttributes redirect) {
         if (!result.hasErrors()) {
             try {
-                students.create(form);
+                Student student = students.create(form);
+                log.info("Добавлен ученик: id={}", student.getId());
                 redirect.addFlashAttribute("message", "Ученик добавлен и может зарегистрироваться");
                 return "redirect:/dispatcher/students";
             } catch (ReferenceDataException e) {
