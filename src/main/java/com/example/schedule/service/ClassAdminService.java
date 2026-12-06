@@ -6,6 +6,7 @@ import com.example.schedule.entity.Teacher;
 import com.example.schedule.repository.SchoolClassAdminRepository;
 import com.example.schedule.repository.TeacherRepository;
 import org.springframework.data.domain.Sort;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -73,7 +74,11 @@ public class ClassAdminService {
             c.setHomeroomTeacher(teachers.findById(form.getHomeroomTeacherId())
                     .orElseThrow(() -> new ReferenceDataException("Учитель не найден")));
         }
-        return classes.save(c);
+        try {
+            return classes.saveAndFlush(c);
+        } catch (DataIntegrityViolationException e) {
+            throw new ReferenceDataException("Не удалось сохранить класс. Проверьте название и накладки уроков в выбранной смене.");
+        }
     }
 
     @Transactional

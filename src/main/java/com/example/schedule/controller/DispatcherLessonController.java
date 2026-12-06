@@ -3,6 +3,7 @@ package com.example.schedule.controller;
 import com.example.schedule.dto.LessonForm;
 import com.example.schedule.entity.Lesson;
 import com.example.schedule.service.LessonAdminService;
+import com.example.schedule.service.ReferenceDataException;
 import com.example.schedule.service.ScheduleConflictException;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
@@ -70,7 +71,7 @@ public class DispatcherLessonController {
                 service.save(null, form);
                 redirect.addFlashAttribute("message", "Урок добавлен");
                 return "redirect:/dispatcher/lessons";
-            } catch (ScheduleConflictException e) {
+            } catch (ScheduleConflictException | ReferenceDataException e) {
                 result.reject("conflict", e.getMessage());
             }
         }
@@ -95,7 +96,7 @@ public class DispatcherLessonController {
                 service.save(id, form);
                 redirect.addFlashAttribute("message", "Урок изменён");
                 return "redirect:/dispatcher/lessons";
-            } catch (ScheduleConflictException e) {
+            } catch (ScheduleConflictException | ReferenceDataException e) {
                 result.reject("conflict", e.getMessage());
             }
         }

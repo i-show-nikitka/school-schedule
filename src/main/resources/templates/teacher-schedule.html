@@ -21,7 +21,10 @@
     </thead>
     <tbody>
     <tr th:each="row : ${rows}">
-        <td th:text="${row.lessonNumber}">1</td>
+        <td>
+            <div th:text="${row.lessonNumber}">1</div>
+            <div class="meta" th:text="|${row.shift} смена|">1 смена</div>
+        </td>
         <td th:each="cell : ${row.cells}" th:classappend="${cell.window} ? 'window'">
             <th:block th:if="${cell.lesson != null}">
                 <div class="subject" th:text="${cell.lesson.subject.name}">Предмет</div>

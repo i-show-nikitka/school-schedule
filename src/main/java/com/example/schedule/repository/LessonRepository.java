@@ -65,16 +65,20 @@ public interface LessonRepository extends JpaRepository<Lesson, Integer> {
     @Query("""
             select count(l) from Lesson l
             where l.dayOfWeek = :day and l.lessonNumber = :num
+              and l.schoolClass.shift = :shift
               and l.teacher.id = :teacherId and l.id <> :excludeId
             """)
     long countTeacherBusy(@Param("day") Integer day, @Param("num") Integer num,
-                          @Param("teacherId") Integer teacherId, @Param("excludeId") Integer excludeId);
+                          @Param("shift") Integer shift, @Param("teacherId") Integer teacherId,
+                          @Param("excludeId") Integer excludeId);
 
     @Query("""
             select count(l) from Lesson l
             where l.dayOfWeek = :day and l.lessonNumber = :num
+              and l.schoolClass.shift = :shift
               and l.room.id = :roomId and l.id <> :excludeId
             """)
     long countRoomBusy(@Param("day") Integer day, @Param("num") Integer num,
-                       @Param("roomId") Integer roomId, @Param("excludeId") Integer excludeId);
+                       @Param("shift") Integer shift, @Param("roomId") Integer roomId,
+                       @Param("excludeId") Integer excludeId);
 }

@@ -33,6 +33,7 @@ import static org.springframework.security.test.web.servlet.setup.SecurityMockMv
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -247,6 +248,20 @@ class CrudWebTest {
         mvc.perform(post("/dispatcher/lessons/" + l.getId() + "/delete").with(dispatcher).with(csrf()))
                 .andExpect(status().is3xxRedirection());
         assertEquals(105, lessons.count());
+    }
+
+    @Test
+    void deletedLessonReferenceShowsFormError() throws Exception {
+        Lesson lesson = lessons.findByClass(1).get(0);
+        mvc.perform(post("/dispatcher/lessons/new").with(dispatcher).with(csrf())
+                        .param("classId", "999999")
+                        .param("dayOfWeek", "1").param("lessonNumber", "1")
+                        .param("subjectId", lesson.getSubject().getId().toString())
+                        .param("teacherId", lesson.getTeacher().getId().toString())
+                        .param("roomId", lesson.getRoom().getId().toString()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "Класс не найден. Выберите другой класс.")));
     }
 
     @Test

@@ -29,7 +29,24 @@ public class TeacherScheduleService {
         List<Lesson> lessons = lessonRepository.findByTeacher(teacherId);
         Map<String, String> times = bellService.loadTimes();
 
-        // день недели -> (номер урока -> урок)
+        List<Integer> shifts = lessons.stream()
+                .map(lesson -> lesson.getSchoolClass().getShift())
+                .distinct().sorted().toList();
+        if (shifts.isEmpty()) {
+            shifts = List.of(1);
+        }
+        List<ScheduleRow> rows = new ArrayList<>();
+        for (Integer shift : shifts) {
+            List<Lesson> shiftLessons = lessons.stream()
+                    .filter(lesson -> shift.equals(lesson.getSchoolClass().getShift()))
+                    .toList();
+            addShiftRows(rows, shiftLessons, times, shift);
+        }
+        return rows;
+    }
+
+    private void addShiftRows(List<ScheduleRow> rows, List<Lesson> lessons,
+                              Map<String, String> times, int shift) {
         Map<Integer, Map<Integer, Lesson>> lessonsByDay = new HashMap<>();
         for (Lesson lesson : lessons) {
             lessonsByDay
@@ -37,7 +54,6 @@ public class TeacherScheduleService {
                     .put(lesson.getLessonNumber(), lesson);
         }
 
-        List<ScheduleRow> rows = new ArrayList<>();
         for (int number = 1; number <= MAX_LESSON_NUMBER; number++) {
             List<ScheduleCell> cells = new ArrayList<>();
             for (int day = 1; day <= DAYS_COUNT; day++) {
@@ -46,11 +62,10 @@ public class TeacherScheduleService {
                 boolean window = lesson == null
                         && WindowCalculator.findWindows(dayLessons.keySet()).contains(number);
                 String time = lesson == null ? null : times.get(
-                        BellService.key(lesson.getSchoolClass().getShift(), lesson.getLessonNumber()));
+                        BellService.key(shift, number));
                 cells.add(new ScheduleCell(lesson, window, time));
             }
-            rows.add(new ScheduleRow(number, cells));
+            rows.add(new ScheduleRow(number, shift, cells));
         }
-        return rows;
     }
 }

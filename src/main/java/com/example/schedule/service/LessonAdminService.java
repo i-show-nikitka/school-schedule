@@ -95,29 +95,33 @@ public class LessonAdminService {
     @Transactional
     public Lesson save(Integer id, LessonForm f) {
         int excludeId = (id == null) ? NEW_LESSON_ID : id;
-        checkConflicts(f, excludeId);
-
         Lesson lesson = (id == null)
                 ? new Lesson()
                 : lessons.findById(id).orElseThrow(() -> new NotFoundException("Урок не найден: " + id));
 
+        SchoolClass schoolClass = classes.findById(f.getClassId())
+                .orElseThrow(() -> new ReferenceDataException("Класс не найден. Выберите другой класс."));
+        Subject subject = subjects.findById(f.getSubjectId())
+                .orElseThrow(() -> new ReferenceDataException("Предмет не найден. Выберите другой предмет."));
+        Teacher teacher = teachers.findById(f.getTeacherId())
+                .orElseThrow(() -> new ReferenceDataException("Учитель не найден. Выберите другого учителя."));
+        Room room = rooms.findById(f.getRoomId())
+                .orElseThrow(() -> new ReferenceDataException("Кабинет не найден. Выберите другой кабинет."));
+        checkConflicts(f, schoolClass, teacher, room, excludeId);
+
         lesson.setDayOfWeek(f.getDayOfWeek());
         lesson.setLessonNumber(f.getLessonNumber());
-        lesson.setSchoolClass(classes.findById(f.getClassId())
-                .orElseThrow(() -> new IllegalArgumentException("Класс не найден")));
-        lesson.setSubject(subjects.findById(f.getSubjectId())
-                .orElseThrow(() -> new IllegalArgumentException("Предмет не найден")));
-        lesson.setTeacher(teachers.findById(f.getTeacherId())
-                .orElseThrow(() -> new IllegalArgumentException("Учитель не найден")));
-        lesson.setRoom(rooms.findById(f.getRoomId())
-                .orElseThrow(() -> new IllegalArgumentException("Кабинет не найден")));
+        lesson.setSchoolClass(schoolClass);
+        lesson.setSubject(subject);
+        lesson.setTeacher(teacher);
+        lesson.setRoom(room);
 
         try {
             return lessons.saveAndFlush(lesson);
         } catch (DataIntegrityViolationException e) {
             // Страховка: сработали UNIQUE-ограничения БД (например, два завуча сохраняли одновременно).
             throw new ScheduleConflictException(
-                    "Этот слот только что заняли. Обновите страницу и попробуйте ещё раз.");
+                    "Не удалось сохранить урок. Проверьте, что слот свободен, а выбранные записи ещё доступны.");
         }
     }
 
@@ -127,23 +131,22 @@ public class LessonAdminService {
     }
 
 
-    private void checkConflicts(LessonForm f, int excludeId) {
+    private void checkConflicts(LessonForm f, SchoolClass schoolClass, Teacher teacher, Room room, int excludeId) {
         String when = DAY_NAMES[f.getDayOfWeek()] + ", " + f.getLessonNumber() + " урок";
 
         if (lessons.countClassBusy(f.getDayOfWeek(), f.getLessonNumber(), f.getClassId(), excludeId) > 0) {
-            String name = classes.findById(f.getClassId()).map(SchoolClass::getName).orElse("?");
             throw new ScheduleConflictException(
-                    "У класса " + name + " в этот слот (" + when + ") уже есть другой урок.");
+                    "У класса " + schoolClass.getName() + " в этот слот (" + when + ") уже есть другой урок.");
         }
-        if (lessons.countTeacherBusy(f.getDayOfWeek(), f.getLessonNumber(), f.getTeacherId(), excludeId) > 0) {
-            String name = teachers.findById(f.getTeacherId()).map(Teacher::getFullName).orElse("?");
+        if (lessons.countTeacherBusy(f.getDayOfWeek(), f.getLessonNumber(), schoolClass.getShift(),
+                f.getTeacherId(), excludeId) > 0) {
             throw new ScheduleConflictException(
-                    "Учитель " + name + " в этот слот (" + when + ") уже ведёт другой урок.");
+                    "Учитель " + teacher.getFullName() + " в этот слот (" + when + ") уже ведёт другой урок.");
         }
-        if (lessons.countRoomBusy(f.getDayOfWeek(), f.getLessonNumber(), f.getRoomId(), excludeId) > 0) {
-            String number = rooms.findById(f.getRoomId()).map(Room::getNumber).orElse("?");
+        if (lessons.countRoomBusy(f.getDayOfWeek(), f.getLessonNumber(), schoolClass.getShift(),
+                f.getRoomId(), excludeId) > 0) {
             throw new ScheduleConflictException(
-                    "Кабинет " + number + " в этот слот (" + when + ") уже занят.");
+                    "Кабинет " + room.getNumber() + " в этот слот (" + when + ") уже занят.");
         }
     }
 }

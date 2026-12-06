@@ -2,7 +2,10 @@ package com.example.schedule;
 
 import com.example.schedule.dto.LessonForm;
 import com.example.schedule.entity.Lesson;
+import com.example.schedule.entity.SchoolClass;
 import com.example.schedule.repository.LessonRepository;
+import com.example.schedule.repository.SchoolClassRepository;
+import com.example.schedule.service.TeacherScheduleService;
 import com.example.schedule.service.LessonAdminService;
 import com.example.schedule.service.ScheduleConflictException;
 import org.junit.jupiter.api.Test;
@@ -24,6 +27,31 @@ class LessonAdminServiceTest {
 
     @Autowired
     private LessonRepository lessons;
+
+    @Autowired
+    private SchoolClassRepository classes;
+
+    @Autowired
+    private TeacherScheduleService teacherSchedule;
+
+    @Test
+    void sameTeacherAndRoomCanBeUsedInBothShiftsWithoutHidingEitherLesson() {
+        Lesson morning = lessons.findByClass(1).get(0);
+        SchoolClass afternoonClass = new SchoolClass();
+        afternoonClass.setName("Тест смены");
+        afternoonClass.setShift(2);
+        classes.saveAndFlush(afternoonClass);
+
+        Lesson afternoon = service.save(null, form(afternoonClass.getId(), morning.getDayOfWeek(),
+                morning.getLessonNumber(), morning.getSubject().getId(),
+                morning.getTeacher().getId(), morning.getRoom().getId()));
+
+        var rows = teacherSchedule.buildGrid(morning.getTeacher().getId());
+        assertTrue(rows.stream().anyMatch(row -> row.getShift() == 1 && row.getCells().stream()
+                .anyMatch(cell -> cell.getLesson() != null && cell.getLesson().getId().equals(morning.getId()))));
+        assertTrue(rows.stream().anyMatch(row -> row.getShift() == 2 && row.getCells().stream()
+                .anyMatch(cell -> cell.getLesson() != null && cell.getLesson().getId().equals(afternoon.getId()))));
+    }
 
     // id из демо-данных: класс 1 = 5А, предмет 1 = Математика, учитель 1 = Иванова,
     // учитель 3 = Сидорова, кабинет 1 = 101, кабинет 4 = 215.
