@@ -8,7 +8,7 @@ WHERE school_class.id = lesson.class_id;
 ALTER TABLE public.school_classes
     ADD CONSTRAINT uq_class_id_shift UNIQUE (id, shift);
 
-ALTER TABLE public.lessons1
+ALTER TABLE public.lessons
     ALTER COLUMN shift SET NOT NULL,
     ADD CONSTRAINT fk_lesson_class_shift FOREIGN KEY (class_id, shift)
         REFERENCES public.school_classes (id, shift) ON UPDATE CASCADE,
