@@ -44,3 +44,25 @@ psql -h localhost -U postgres -d school_schedule_migration -v ON_ERROR_STOP=1 -f
 В той же сессии PowerShell с переменными окружения можно запустить `.\mvnw.cmd test`. Для возврата к обычному локальному запуску откройте новую сессию терминала.
 
 Для существующей базы обычный запуск оставляет Flyway выключенным. Чтобы включить поддержку двух смен, примените `V2` к этой базе. Если в ней ещё нет истории Flyway, сделайте резервную копию, сверите схему с `V1` и зафиксируйте исходную версию командой Flyway `baseline` с версией `1`. Затем запустите приложение с `SPRING_FLYWAY_ENABLED=true`. Полный дамп `db/school_schedule_demo.sql` восстанавливает схему версии `V1` вместе с данными.
+
+## Запуск через Docker Compose
+
+Откройте Docker Desktop, затем в терминале из папки schedule выполните:
+
+```powershell
+docker compose up -d --build
+docker compose ps -a
+```
+
+Приложение доступно по адресу http://localhost:8081. PostgreSQL доступен из pgAdmin на localhost:5433 (база school_schedule, пользователь и пароль postgres). Это отдельная контейнерная база.
+
+Compose запускает PostgreSQL, затем Spring Boot с включённым Flyway. После миграций V1 и V2 и успешной проверки доступности страницы входа сервис demo-data однократно загружает демонстрационные записи в пустую базу. Дождитесь, пока demo-data завершится с кодом 0. Для проверки используйте аккаунт admin или student1 с демонстрационным паролем password123.
+
+```powershell
+docker compose logs backend
+docker compose logs demo-data
+docker compose exec db psql -U postgres -d school_schedule -c "SELECT version, success FROM public.flyway_schema_history ORDER BY installed_rank;"
+docker compose down
+```
+
+Команда down останавливает контейнеры, данные хранятся в именованном томе postgres_data и сохраняются между запусками.

@@ -1,0 +1,61 @@
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: school_schedule
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "school_schedule"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  backend:
+    build: .
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/school_schedule
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_FLYWAY_ENABLED: "true"
+    ports:
+      - "127.0.0.1:8081:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080 && printf \"GET /login HTTP/1.0\\r\\n\\r\\n\" >&3 && read -r status <&3 && [[ \"$$status\" == *\" 200 \"* ]]'"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+      start_period: 30s
+
+  demo-data:
+    image: postgres:18
+    environment:
+      PGHOST: db
+      PGDATABASE: school_schedule
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    volumes:
+      - ./db/demo_data.sql:/demo_data.sql:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        if [ "$$(psql -XAt -v ON_ERROR_STOP=1 -c 'SELECT COUNT(*) FROM public.users')" = "0" ]; then
+          psql -X -v ON_ERROR_STOP=1 -f /demo_data.sql
+        else
+          echo "Demo database already contains users; skipping seed."
+        fi
+    restart: "no"
+
+volumes:
+  postgres_data:
